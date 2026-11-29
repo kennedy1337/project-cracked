@@ -1,0 +1,24 @@
+# build outputs
+*.exe
+*.obj
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.res
+*.sys
+*.zip
+*.rar
+build/
+x64/
+Release/
+Debug/
+__pycache__/
+*.pyc
+
+# local state
+*.log
+hwid_orig.ini
+status.log
+*.user
+.vs/

@@ -1,0 +1,858 @@
+﻿
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Felonious Funnery — Rob Run</title>
+        <style>
+            :root {
+                --bg-main: #000000;
+                --bg-panel: #111111;
+                --bg-input: #1a1a1a;
+                --text-main: #d4d4d4;
+                --text-dim: #888888;
+                --accent: #cccccc;
+                --border: #333333;
+                --font: Tahoma, "MS Sans Serif", Arial, sans-serif;
+            }
+
+            * {
+                box-sizing: border-box;
+                user-select: none;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                background-color: var(--bg-main);
+                color: var(--text-main);
+                font-family: var(--font);
+                font-size: 11px;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                -webkit-font-smoothing: none;
+                font-smooth: never;
+            }
+
+            #titlebar {
+                display: flex;
+                align-items: center;
+                background-color: var(--bg-panel);
+                border-bottom: 4px solid var(--bg-main);
+                height: 30px;
+                padding: 0 10px;
+                cursor: grab;
+            }
+
+                #titlebar:active {
+                    cursor: grabbing;
+                }
+
+            .logo {
+                font-weight: bold;
+                font-size: 12px;
+                color: #fff;
+                margin-right: 25px;
+            }
+
+            .tabs {
+                display: flex;
+                gap: 15px;
+                height: 100%;
+            }
+
+            .tab {
+                background: none;
+                border: none;
+                color: var(--text-dim);
+                font-family: var(--font);
+                font-size: 11px;
+                cursor: pointer;
+                padding: 0;
+                display: flex;
+                align-items: center;
+            }
+
+                .tab:hover {
+                    color: #fff;
+                }
+
+                .tab.active {
+                    color: #fff;
+                    font-weight: bold;
+                }
+
+            #content {
+                flex: 1;
+                padding: 4px;
+                overflow-y: auto;
+                background-color: var(--bg-main);
+            }
+
+            .tab-pane {
+                display: none;
+                height: 100%;
+            }
+
+                .tab-pane.active {
+                    display: block;
+                }
+
+            .quad-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+                gap: 4px;
+                height: 100%;
+                min-height: 400px;
+            }
+
+            .panel {
+                background-color: var(--bg-panel);
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                overflow-y: auto;
+                border: 1px solid #222;
+            }
+
+                .panel::-webkit-scrollbar {
+                    width: 6px;
+                }
+
+                .panel::-webkit-scrollbar-thumb {
+                    background: #333;
+                }
+
+            .section-title {
+                font-size: 11px;
+                color: var(--text-dim);
+                font-weight: bold;
+                margin-bottom: 2px;
+                margin-top: 4px;
+            }
+
+            .row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 18px;
+            }
+
+            .row-label {
+                color: var(--text-main);
+                font-size: 11px;
+            }
+
+            .row-value {
+                color: var(--text-dim);
+                font-size: 11px;
+                min-width: 35px;
+                text-align: right;
+            }
+
+            .checkbox-container {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                cursor: pointer;
+                position: relative;
+                height: 18px;
+            }
+
+                .checkbox-container input {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    opacity: 0;
+                    margin: 0;
+                    cursor: pointer;
+                    z-index: 2;
+                }
+
+            .checkmark {
+                width: 11px;
+                height: 11px;
+                border: 1px solid #555;
+                background: #000;
+                position: relative;
+                flex-shrink: 0;
+            }
+
+            .checkbox-container input:checked + .checkmark {
+                background: var(--accent);
+                border-color: var(--accent);
+            }
+
+                .checkbox-container input:checked + .checkmark::after {
+                    content: '';
+                    position: absolute;
+                    left: 3px;
+                    top: 1px;
+                    width: 3px;
+                    height: 6px;
+                    border: solid #000;
+                    border-width: 0 1px 1px 0;
+                    transform: rotate(45deg);
+                }
+
+            select {
+                background: var(--bg-input);
+                color: var(--text-main);
+                border: 1px solid #444;
+                padding: 1px 4px;
+                font-family: var(--font);
+                font-size: 11px;
+                width: 120px;
+                outline: none;
+                -webkit-appearance: none;
+                border-radius: 0;
+            }
+
+                select:focus {
+                    border-color: #666;
+                }
+
+            input[type=range] {
+                -webkit-appearance: none;
+                width: 100%;
+                background: transparent;
+                height: 14px;
+            }
+
+                input[type=range]:focus {
+                    outline: none;
+                }
+
+                input[type=range]::-webkit-slider-runnable-track {
+                    width: 100%;
+                    height: 4px;
+                    cursor: pointer;
+                    background: #000;
+                    border: 1px solid #444;
+                }
+
+                input[type=range]::-webkit-slider-thumb {
+                    height: 12px;
+                    width: 8px;
+                    background: #ccc;
+                    cursor: pointer;
+                    -webkit-appearance: none;
+                    margin-top: -5px;
+                    border-radius: 0;
+                    border: 1px solid #000;
+                }
+
+            .color-grid {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+            }
+
+            .color-box {
+                width: 100%;
+                height: 18px;
+                border: 1px solid #444;
+                cursor: pointer;
+                padding: 0;
+                background: none;
+                border-radius: 0;
+            }
+
+            .color-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                min-height: 24px;
+            }
+
+                .color-row .color-box {
+                    width: 56px;
+                    height: 20px;
+                    flex: 0 0 56px;
+                }
+
+            .footer {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px;
+                background: var(--bg-panel);
+                border-top: 4px solid var(--bg-main);
+                justify-content: flex-end;
+            }
+
+            .profile-controls {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-right: auto;
+            }
+
+            #profile-select {
+                width: 105px;
+                height: 24px;
+            }
+
+            button.btn {
+                background: var(--bg-input);
+                color: var(--text-main);
+                border: 1px solid #444;
+                padding: 4px 10px;
+                cursor: pointer;
+                font-family: var(--font);
+                font-size: 11px;
+                border-radius: 0;
+            }
+
+                button.btn:hover {
+                    background: #333;
+                    color: #fff;
+                }
+
+                button.btn.primary {
+                    background: #ccc;
+                    border-color: #ccc;
+                    color: #000;
+                    font-weight: bold;
+                }
+
+                    button.btn.primary:hover {
+                        background: #fff;
+                    }
+
+            #live-stats {
+                margin-left: auto;
+                font-size: 11px;
+                letter-spacing: 0.04em;
+                color: #9aa0aa;
+                white-space: nowrap;
+                padding-right: 12px;
+            }
+            #live-stats .hit { color: #7ee3a0; }
+            #live-stats .cop { color: #56fff6; }
+            #live-stats .los-bad { color: #ff8686; }
+            #menu-toast {
+                position: absolute;
+                left: 8px;
+                bottom: 48px;
+                display: none;
+                max-width: calc(100% - 16px);
+                padding: 6px 9px;
+                color: #eee;
+                background: #222;
+                border: 1px solid #555;
+                z-index: 10;
+                pointer-events: none;
+            }
+        </style>
+    </head>
+    <body>
+
+        <div id="titlebar">
+            <div class="logo">FELONIOUS FUNNERY</div>
+            <div id="live-stats" role="status" aria-live="polite"></div>
+            <div class="tabs">
+                <button class="tab active" data-target="tab-aim">Aim</button>
+                <button class="tab" data-target="tab-esp">Visuals</button>
+                <button class="tab" data-target="tab-world">World</button>
+                <button class="tab" data-target="tab-style">Style</button>
+            </div>
+        </div>
+
+        <div id="content">
+
+            <!-- AIM -->
+            <div class="tab-pane active" id="tab-aim">
+                <div class="quad-grid">
+                    <div class="panel">
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="aa_on" data-key="aa_on">
+                            <span class="checkmark"></span>
+                            <span class="row-label">Aim Assist</span>
+                        </div>
+                        <div class="row" style="margin-top: 4px;">
+                            <span class="row-label">Mode</span>
+                            <select data-key="aa_mode">
+                                <option value="0">Mouse</option>
+                                <option value="1">Controller</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <span class="row-label">Aim Key</span>
+                            <select data-key="aa_key">
+                                <option value="1">LMB</option>
+                                <option value="2">RMB</option>
+                                <option value="4">MMB</option>
+                                <option value="5">Mouse 4</option>
+                                <option value="6">Mouse 5</option>
+                                <option value="16">Shift</option>
+                                <option value="17">Ctrl</option>
+                                <option value="18">Alt</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <span class="row-label">Activation</span>
+                            <select data-key="aa_activation">
+                                <option value="0">Always</option>
+                                <option value="1">Hold</option>
+                                <option value="2">Toggle</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <span class="row-label">Target Bone</span>
+                            <select data-key="aa_bone">
+                                <option value="0">Head</option>
+                                <option value="1">Neck</option>
+                                <option value="2">Chest</option>
+                                <option value="3">Pelvis</option>
+                                <option value="4">Body</option>
+                            </select>
+                        </div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_human"><span class="checkmark"></span><span class="row-label" title="Mix the aim point across head, neck and upper chest per target instead of locking one joint forever, with a small drifting tremor">Humanized Aim</span></div>
+                        <div class="section-title">Head Share (%)</div>
+                        <div class="row"><input type="range" data-key="aa_head_pct" min="40" max="100" step="1"><span class="row-value val-aa_head_pct"></span></div>
+                        <div class="section-title">Hand Tremor (px)</div>
+                        <div class="row"><input type="range" data-key="aa_jitter" min="0" max="20" step="1"><span class="row-value val-aa_jitter"></span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Target Filters</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_target_clan"><span class="checkmark"></span><span class="row-label">Target Clan</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_target_police"><span class="checkmark"></span><span class="row-label">Target Police</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_closest_first"><span class="checkmark"></span><span class="row-label">Closest First</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_snap"><span class="checkmark"></span><span class="row-label" title="Jump the view straight onto the target in one tick instead of easing onto it">Instant Snap</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_autofire"><span class="checkmark"></span><span class="row-label" title="Fire automatically once the crosshair is on the target">Auto Fire</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_los_on"><span class="checkmark"></span><span class="row-label" title="Only aim at, and only recolour, players you can actually see (line-of-sight checked)">Aim + Colors: Visible Only</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_silent"><span class="checkmark"></span><span class="row-label" title="Write the shot direction in memory: the bullet goes to the target without moving your view">Silent Aim</span></div>
+                        <div class="section-title">Silent FOV (px)</div>
+                        <div class="row"><input type="range" data-key="aa_silent_fov" min="30" max="2000" step="10"><span class="row-value val-aa_silent_fov"></span></div>
+                        <div class="section-title">Deadzone (px)</div>
+                        <div class="row"><input type="range" data-key="aa_deadzone" min="0" max="120" step="1"><span class="row-value val-aa_deadzone"></span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Distance</div>
+                        <div class="row"><input type="range" data-key="aa_dist" min="0" max="1000" step="1"><span class="row-value val-aa_dist"></span></div>
+                        <div class="section-title">Smoothing</div>
+                        <div class="row"><input type="range" data-key="aa_smooth" min="1" max="10" step="1"><span class="row-value val-aa_smooth"></span></div>
+                        <div class="section-title">Latency (0 = auto from game ping)</div>
+                        <div class="row"><input type="range" data-key="aa_lead_ms" min="0" max="300" step="5"><span class="row-value val-aa_lead_ms"></span></div>
+                        <div class="section-title">Lead cap (cm)</div>
+                        <div class="row"><input type="range" data-key="aa_lead_cap" min="1" max="300" step="1"><span class="row-value val-aa_lead_cap"></span></div>
+                        <div class="section-title">No Spread (silent aim exact)</div>
+                        <div class="row"><input type="checkbox" data-key="aa_no_spread"><span class="row-value val-aa_no_spread"></span></div>
+                        <div class="section-title">No Recoil (patches weapon view)</div>
+                        <div class="row"><input type="checkbox" data-key="exp_no_recoil"><span class="row-value val-exp_no_recoil"></span></div>
+                        <div class="section-title">Recoil Strength (100 = none)</div>
+                        <div class="row"><input type="range" data-key="exp_recoil_strength" min="10" max="100" step="5"><span class="row-value val-exp_recoil_strength"></span></div>
+                        <div class="section-title">Instant Loot Reveal</div>
+                        <div class="row"><input type="checkbox" data-key="exp_fast_scan"><span class="row-value val-exp_fast_scan"></span></div>
+                        <div class="section-title">Mouse Calibration</div>
+                        <div class="row"><input type="range" data-key="aa_aim_cal" min="10" max="2000" step="1"><span class="row-value val-aa_aim_cal"></span></div>
+                        <div class="section-title">Silent aim: write input payload</div>
+                        <div class="row"><input type="checkbox" data-key="aa_silent_mode"><span class="row-value val-aa_silent_mode"></span></div>
+                        <div class="section-title">Stretch screen (aspect override)</div>
+                        <div class="row"><input type="checkbox" data-key="exp_aspect_on"><span class="row-value val-exp_aspect_on"></span></div>
+                        <div class="section-title">Aspect x1000 (1333 = 4:3)</div>
+                        <div class="row"><input type="range" data-key="exp_aspect_x1000" min="500" max="5000" step="1"><span class="row-value val-exp_aspect_x1000"></span></div>
+                        <div class="section-title">Stream proof (hide overlay from capture)</div>
+                        <div class="row"><input type="checkbox" data-key="stream_proof"><span class="row-value val-stream_proof"></span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_show_fov"><span class="checkmark"></span><span class="row-label">Draw FOV Circle</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="aa_fill"><span class="checkmark"></span><span class="row-label">Fill Circle</span></div>
+                        <div class="section-title">Radius</div>
+                        <div class="row"><input type="range" data-key="aa_fov_px" min="30" max="600" step="1"><span class="row-value val-aa_fov_px"></span></div>
+                        <div class="section-title">Opacity</div>
+                        <div class="row"><input type="range" data-key="aa_opacity" min="0" max="100" step="1"><span class="row-value val-aa_opacity"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISUALS -->
+            <div class="tab-pane" id="tab-esp">
+                <div class="quad-grid">
+                    <div class="panel">
+                        <div class="checkbox-container"><input type="checkbox" data-key="enabled"><span class="checkmark"></span><span class="row-label">Overlay Enabled</span></div>
+                        <div class="section-title">Players</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_box"><span class="checkmark"></span><span class="row-label">Boxes</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_skeleton"><span class="checkmark"></span><span class="row-label">Skeleton</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_name"><span class="checkmark"></span><span class="row-label">Names</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_health"><span class="checkmark"></span><span class="row-label">Health</span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Filters</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_self"><span class="checkmark"></span><span class="row-label">Show Self</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_clan"><span class="checkmark"></span><span class="row-label">Clan Members</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_police"><span class="checkmark"></span><span class="row-label">Police</span></div>
+                        <div class="section-title">Chams</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="cham_on"><span class="checkmark"></span><span class="row-label">Player Chams</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="cham_vis_color"><span class="row-label">Colour Chams By Visibility</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="vehicle_chams"><span class="checkmark"></span><span class="row-label">Vehicle Chams</span></div>
+                        <div class="section-title">Chams Colors</div>
+                        <div class="color-row"><span class="row-label">Citizen Chams</span><input type="color" class="color-box" data-color-index="10" aria-label="Citizen Chams Color"></div>
+                        <div class="color-row"><span class="row-label">Cop Chams</span><input type="color" class="color-box" data-color-index="12" aria-label="Cop Chams Color"></div>
+                        <div class="color-row"><span class="row-label">Criminal Chams</span><input type="color" class="color-box" data-color-index="13" aria-label="Criminal Chams Color"></div>
+                        <div class="color-row"><span class="row-label">Vehicle Chams</span><input type="color" class="color-box" data-color-index="11" aria-label="Vehicle Chams Color"></div>
+                        <div class="color-row"><span class="row-label">Occluded</span><input type="color" class="color-box" data-color-index="14" aria-label="Occluded Player Color"></div>
+                        <div class="color-row"><span class="row-label">Cham Visible</span><input type="color" class="color-box" data-color-index="15" aria-label="Cham Visible Color"></div>
+                        <div class="color-row"><span class="row-label">Cham Hidden</span><input type="color" class="color-box" data-color-index="16" aria-label="Cham Hidden Color"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Misc</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_weapon"><span class="checkmark"></span><span class="row-label">Weapon</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_armor"><span class="checkmark"></span><span class="row-label">Armor</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_distance"><span class="checkmark"></span><span class="row-label">Distance</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_head"><span class="checkmark"></span><span class="row-label">Head Dot</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_crouch"><span class="checkmark"></span><span class="row-label">Crouch State</span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Max Distance</div>
+                        <div class="row"><input type="range" data-key="max_distance" min="0" max="200000" step="100"><span class="row-value val-max_distance"></span></div>
+                        <div class="section-title">Skeleton Distance</div>
+                        <div class="row"><input type="range" data-key="skel_distance" min="0" max="200000" step="100"><span class="row-value val-skel_distance"></span></div>
+                        <div class="section-title">Cham Distance (0 = unlimited)</div>
+                        <div class="row"><input type="range" data-key="cham_distance" min="0" max="200000" step="100"><span class="row-value val-cham_distance"></span></div>
+                        <div class="section-title">Radar</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="radar_on"><span class="checkmark"></span><span class="row-label">Enable Radar</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="radar_world"><span class="checkmark"></span><span class="row-label">World Radar</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_oof"><span class="checkmark"></span><span class="row-label" title="Arrows on the screen border pointing at nearby players outside your view">Out-of-FOV Arrows</span></div>
+                        <div class="section-title">Arrow Range (cm)</div>
+                        <div class="row"><input type="range" data-key="oof_range" min="0" max="200000" step="500"><span class="row-value val-oof_range"></span></div>
+                        <div class="row"><input type="range" data-key="radar_range" min="25" max="500" step="1"><span class="row-value val-radar_range"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WORLD -->
+            <div class="tab-pane" id="tab-world">
+                <div class="quad-grid">
+                    <div class="panel">
+                        <div class="section-title">Loot Entities</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_loot"><span class="checkmark"></span><span class="row-label">Show Loot</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_loot_nodes"><span class="checkmark"></span><span class="row-label">Loot Nodes</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_containers"><span class="checkmark"></span><span class="row-label">Containers</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_doors"><span class="checkmark"></span><span class="row-label">Doors</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="fast_reveal"><span class="checkmark"></span><span class="row-label" title="Reveal every slot of a body or container at once instead of one by one">Fast Reveal</span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Loot Tiers</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_none"><span class="checkmark"></span><span class="row-label">None</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_common"><span class="checkmark"></span><span class="row-label">Common</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_uncommon"><span class="checkmark"></span><span class="row-label">Uncommon</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_rare"><span class="checkmark"></span><span class="row-label">Rare</span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">High Tier Loot</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_epic"><span class="checkmark"></span><span class="row-label">Epic</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_legendary"><span class="checkmark"></span><span class="row-label">Legendary</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="loot_tier_exotic"><span class="checkmark"></span><span class="row-label">Exotic</span></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="section-title">Vehicles</div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_vehicle_loot"><span class="checkmark"></span><span class="row-label">Vehicle Loot</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_dropped_loot"><span class="checkmark"></span><span class="row-label">Dropped Loot</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_vehicle_markers"><span class="checkmark"></span><span class="row-label">Vehicle Markers</span></div>
+                        <div class="checkbox-container"><input type="checkbox" data-key="show_vehicle_occupants"><span class="checkmark"></span><span class="row-label">Vehicle Occupants</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STYLE -->
+            <div class="tab-pane" id="tab-style">
+                <div class="quad-grid">
+                    <div class="panel" style="grid-column: span 2;">
+                        <div class="section-title">Menu Colors</div>
+                        <div class="color-grid" id="color-grid" style="max-width: 400px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="section-title">Line Width</div>
+                        <div class="row" style="width: 100%;">
+                            <input type="range" data-key="line_w" min="1" max="4" step="1">
+                            <span class="row-value val-line_w"></span>
+                        </div>
+                    </div>
+                    <div class="panel"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="menu-toast" role="status" aria-live="polite"></div>
+
+        <div class="footer">
+            <div class="profile-controls">
+                <select id="profile-select" aria-label="Profile">
+                    <option value="rage">Rage</option>
+                    <option value="legit">Legit</option>
+                    <option value="closet">Closet</option>
+                </select>
+                <button class="btn" id="profile-load">Load Profile</button>
+                <button class="btn primary" id="profile-save">Save Profile</button>
+                <button class="btn" id="hwid-apply" title="Rewrite the SMBIOS serials, MachineGuid, volume serial and MAC">Spoof ID</button>
+                <button class="btn" id="hwid-restore" title="Put the originals from hwid_orig.ini back">Restore ID</button>
+                <button class="btn" id="clean-traces" title="Delete PlayerPrefs, analytics device ids, Sentry id, Steam cloud cache, temp and prefetch">Clean Traces</button>
+            </div>
+        </div>
+
+        <script>
+            let currentState = {};
+            let toastTimer = 0;
+
+            function sendHostMessage(message) {
+            if (!window.chrome || !window.chrome.webview) {
+            showToast('WebView2 bridge is not available');
+            return false;
+            }
+
+            window.chrome.webview.postMessage(message);
+            return true;
+            }
+
+            function showToast(message) {
+            const toast = document.getElementById('menu-toast');
+            if (!toast) return;
+
+            toast.textContent = message;
+            toast.style.display = 'block';
+
+            if (toastTimer) clearTimeout(toastTimer);
+
+            toastTimer = setTimeout(() => {
+            toast.style.display = 'none';
+            }, 2600);
+            }
+
+document.getElementById('profile-save').addEventListener('click', () => {
+    const profile = document.getElementById('profile-select').value;
+    showToast(`Sending save request: ${profile}`);
+    if (sendHostMessage(`profile_save:${profile}`)) {
+        showToast(`Save request sent: ${profile}`);
+    }
+});
+
+document.getElementById('profile-load').addEventListener('click', () => {
+    const profile = document.getElementById('profile-select').value;
+    showToast(`Sending load request: ${profile}`);
+    if (sendHostMessage(`profile_load:${profile}`)) {
+        showToast(`Load request sent: ${profile}`);
+    }
+});
+
+            /* Only the ids below exist in the footer. A null reference here
+             * threw and aborted the rest of the script, including the hello:
+             * handshake, so the host never marked the page ready. */
+            for (const [id, message] of [
+                ['config-save', 'act:save'],
+                ['config-load', 'act:load'],
+                ['hwid-apply', 'act:hwid_apply'],
+                ['hwid-restore', 'act:hwid_restore'],
+                ['clean-traces', 'act:clean_traces'],
+            ]) {
+            const button = document.getElementById(id);
+            if (button) button.addEventListener('click', () => sendHostMessage(message));
+            }
+
+            function fmt(key, val) {
+            switch (key) {
+            case 'aa_dist': return val + ' m';
+            case 'aa_head_pct': return val + '%';
+            case 'aa_jitter': return val + ' px';
+            case 'aa_smooth': return Math.round(val * 10) + '%';
+            case 'aa_lead_ms': return val === 0 ? 'auto' : val + ' ms';
+            case 'aa_lead_cap': return val + ' cm';
+            case 'aa_aim_cal': return val;
+            case 'aa_fov_px': return val + ' px';
+            case 'aa_opacity': return val + '%';
+            case 'aa_spin_speed': return val;
+            case 'aa_camera_fov': return val;
+            case 'max_distance':
+            case 'skel_distance': return (val / 100).toFixed(0) + ' m';
+            case 'cham_distance': return val === 0 ? 'unlimited' : (val / 100).toFixed(0) + ' m';
+            case 'radar_range': return val + ' m';
+            case 'line_w': return val + ' px';
+            default: return val;
+            }
+            }
+
+            function applyState(stateStr) {
+            try {
+            currentState = JSON.parse(stateStr);
+
+            document.querySelectorAll('[data-key]').forEach(el => {
+            const key = el.dataset.key;
+            if (currentState[key] === undefined) return;
+
+            if (el.type === 'checkbox') {
+            el.checked = currentState[key] === 1;
+            } else {
+            el.value = currentState[key];
+            }
+
+            const lbl = el.parentElement.querySelector('.row-value');
+            if (lbl) lbl.textContent = fmt(key, currentState[key]);
+            });
+
+            if (currentState.colors) {
+            const grid = document.getElementById('color-grid');
+            grid.innerHTML = '';
+
+            Object.keys(currentState.colors)
+            .filter(idx => !['10', '11', '12', '13', '14'].includes(idx))
+            .forEach(idx => {
+            const rgb = currentState.colors[idx];
+            const input = document.createElement('input');
+            input.type = 'color';
+            input.className = 'color-box';
+            input.value = rgbToHex(rgb[0], rgb[1], rgb[2]);
+
+            input.addEventListener('input', e => {
+            const c = hexToRgb(e.target.value);
+            if (c) sendHostMessage(`col:${idx}:${c.r},${c.g},${c.b}`);
+            });
+
+            grid.appendChild(input);
+            });
+
+            document.querySelectorAll('[data-color-index]').forEach(input => {
+            const rgb = currentState.colors[input.dataset.colorIndex];
+            if (rgb) input.value = rgbToHex(rgb[0], rgb[1], rgb[2]);
+            });
+            }
+            } catch (e) {
+            console.error('state parse error', e);
+            showToast('Could not apply configuration state');
+            }
+            }
+
+            document.querySelectorAll('[data-color-index]').forEach(input => {
+            input.addEventListener('input', e => {
+            const c = hexToRgb(e.target.value);
+            if (!c) return;
+
+            sendHostMessage(
+            `col:${e.target.dataset.colorIndex}:${c.r},${c.g},${c.b}`
+            );
+            });
+            });
+
+            document.querySelectorAll('[data-key]').forEach(el => {
+            const evt = el.type === 'checkbox' ? 'change' : 'input';
+
+            el.addEventListener(evt, e => {
+            const key = e.target.dataset.key;
+            const val = e.target.type === 'checkbox'
+            ? (e.target.checked ? 1 : 0)
+            : parseInt(e.target.value, 10);
+
+            sendHostMessage(`set:${key}:${val}`);
+
+            const lbl = e.target.parentElement.querySelector('.row-value');
+            if (lbl) lbl.textContent = fmt(key, val);
+            });
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.target).classList.add('active');
+            });
+            });
+
+            /* Drag protocol: the titlebar sends a bare `drag:` per pointer
+             * move and the host reads the real cursor position itself, so no
+             * coordinate (and no DPI unit) crosses the boundary. Pointer
+             * capture keeps moves and the release coming once the cursor
+             * leaves the panel. */
+            const titlebar = document.getElementById('titlebar');
+            let dragPointer = null;
+
+            titlebar.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || e.target.closest('button')) return;
+            dragPointer = e.pointerId;
+            titlebar.setPointerCapture(e.pointerId);
+            e.preventDefault();
+            sendHostMessage('drag:');
+            });
+
+            titlebar.addEventListener('pointermove', e => {
+            if (dragPointer === null || e.pointerId !== dragPointer) return;
+            sendHostMessage('drag:');
+            });
+
+            function endDrag(e) {
+            if (dragPointer === null || e.pointerId !== dragPointer) return;
+            dragPointer = null;
+            sendHostMessage('dragend:');
+            }
+            titlebar.addEventListener('pointerup', endDrag);
+            titlebar.addEventListener('pointercancel', endDrag);
+
+            function rgbToHex(r, g, b) {
+            return '#' + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
+            }
+
+            function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+
+            return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+            } : null;
+            }
+
+            if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.addEventListener('message', event => {
+            const msg = event.data;
+
+            if (typeof msg !== 'string') return;
+
+            if (msg.startsWith('state:')) {
+            applyState(msg.substring(6));
+            } else if (msg.startsWith('toast:')) {
+            showToast(msg.substring(6));
+            } else if (msg.startsWith('telem:')) {
+            updateStats(msg.substring(6));
+            }
+            });
+
+            /* Live roster readout. LOS state matters as much as the counts:
+               a cold trace makes the trigger silently refuse to fire, and
+               without this the only symptom is that it does nothing. */
+            function updateStats(json) {
+            const el = document.getElementById('live-stats');
+            if (!el) return;
+            let t;
+            try { t = JSON.parse(json); } catch (e) { return; }
+            const los = t.los === 2 ? '<span class="hit">LOS OK</span>'
+                      : t.los === 1 ? '<span class="los-bad">LOS warming</span>'
+                      : '<span class="los-bad">LOS off</span>';
+            el.innerHTML = '<span class="hit">' + (t.players || 0) + ' players</span>'
+                         + ' &middot; <span class="cop">' + (t.police || 0) + ' police</span>'
+                         + ' &middot; ' + los;
+            }
+
+            sendHostMessage('hello:');
+            } else {
+            showToast('WebView2 bridge is not available');
+            }
+        </script>
+    </body>
+    </html>
